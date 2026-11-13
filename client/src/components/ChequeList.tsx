@@ -1,6 +1,4 @@
-import { useEffect } from "react";
-import chequeService from "../services/chequeServiceClient";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useCheques } from "../hooks/useCheques";
 
@@ -16,33 +14,33 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import { ChequeType } from "../../types";
-import { Box, CircularProgress, Container, TextField } from "@mui/material";
+import { Box, Chip, CircularProgress, Container, TextField } from "@mui/material";
 
 dayjs.extend(isSameOrBefore);
 dayjs.extend(isSameOrAfter);
 
-const Date = () => {
-  const [data, setData] = useState<ChequeType[]>([]);
+const ChequeList = () => {
+  // what the user is typing
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+
+  // what has actually been applied via the button ("" = no filter)
+  const [appliedRange, setAppliedRange] = useState<{ start: string; end: string }>({ start: "", end: "" });
   const [dateRangeError, setDateRangeError] = useState(false);
 
-  const { cheques, isPending } = useCheques()
+  const { cheques, isPending, alterChequeSubmit } = useCheques()
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    chequeService.getCheques().then((res) => {
-      setData(res);
-    });
-  }, []);
+  const filteredCheques = useMemo(() => {
+    if (!cheques) return [];
+    if (!appliedRange.start || !appliedRange.end) return cheques;
+    return cheques.filter((ch) =>
+      dayjs(ch.realisation_date).isSameOrAfter(dayjs(appliedRange.start)) &&
+      dayjs(ch.realisation_date).isSameOrBefore(dayjs(appliedRange.end))
+    );
+  }, [cheques, appliedRange]);
 
-/*  useEffect(() => {
-    setData(data.filter(ch => dayjs(ch.realisation_date).isSameOrAfter(dayjs(startDate))
-                                  && dayjs(ch.realisation_date).isSameOrBefore(dayjs(endDate))));
-  }, [startDate, endDate]);
-*/
   if (isPending) {
     return <Box sx={{ width: '100vw', height: '100vh', display:'flex', alignItems: 'center', justifyContent: 'center' }}>
           <CircularProgress sx={{ minWidth: '200px', minHeight: '200px' }} />
@@ -55,32 +53,27 @@ const Date = () => {
 
   const applyDateRange = () => {
     if (startDate && endDate && dayjs(endDate).isSameOrAfter(dayjs(startDate))) {
-      setData(data.filter(ch => {
-        console.log(ch.realisation_date)
-        console.log(startDate)
-        console.log(endDate)
-        console.log(dayjs(ch.realisation_date).isSameOrAfter(dayjs(startDate)))
-        console.log(dayjs(ch.realisation_date).isSameOrBefore(dayjs(endDate)))
-        return dayjs(ch.realisation_date).isSameOrAfter(dayjs(startDate))
-          && dayjs(ch.realisation_date).isSameOrBefore(dayjs(endDate))
-    
-    
-      }));
-
+      setAppliedRange({ start: startDate, end: endDate });
+      setDateRangeError(false);
     } else {
       setDateRangeError(true)
+      setTimeout(() => {
+        setDateRangeError(false)
+      }, 4000)
     }
+  }
+
+  const clearDateRange = () => {
+    setStartDate("");
+    setEndDate("");
+    setAppliedRange({ start: "", end: "" });
+    setDateRangeError(false);
   }
 
   return (
     <>
       <Container>
-        <Box>
-          {
-            // Buttons for page selection - should be exclusive, i.e. when one is selected, others aren't
-          }
-        </Box>
-        <Typography variant="h5">Cheques to be realised ({cheques.length})</Typography>
+        <Typography variant="h5">Cheques to be realised ({filteredCheques.length})</Typography>
         <br />
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', fontFamily: 'roboto', width: '100%' }}>
           <div>Show cheques realisable from{'\u00A0'}</div>
@@ -108,11 +101,17 @@ const Date = () => {
             >
               Apply date range
             </Button>
+            <Button
+              onClick={clearDateRange}
+              disabled={!appliedRange.start && !appliedRange.end}
+            >
+              Clear filter
+            </Button>
           </Box>
         </Box>
-        {dateRangeError && <Box>Please enter a valid date range</Box>}
+        {dateRangeError && <Typography sx={{ fontSize: '0.8em', color: 'red' }} >Please enter a valid date range</Typography>}
         <br />
-        {cheques.length ? (
+        {filteredCheques.length ? (
           <TableContainer>
             <Table>
               <TableHead sx={{ '& th': { fontWeight: 'bold' } }}>
@@ -127,25 +126,36 @@ const Date = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {data.map((ch) => (
+                {filteredCheques.map((ch) => (
                   <TableRow key={ch.id}>
                     <TableCell>{ch.number}</TableCell>
                     <TableCell>{ch.customer ? ch.customer.name : "Not Found"}</TableCell>
                     <TableCell>{ch.issue_date.slice(0,10)}</TableCell>
                     <TableCell>{ch.realisation_date.slice(0,10)}</TableCell>
                     <TableCell>
-                      {ch.submitted ? "Submitted" : "Pending submission"}
+                      {ch.submitted 
+                        ? <Chip label="Deposited" sx={{ backgroundColor: "#c9ffc9" }} />
+                        : <Chip label="In Custody" sx={{ backgroundColor: "#f5f2d1" }} />}
                     </TableCell>
                     <TableCell sx={{ backgroundColor: '#e8e8e8' }}>{ch.amount}</TableCell>
                     <TableCell>
                       <Button
                         color="primary"
-                        variant="contained"
+                        variant="text"
                         onClick={() => {
-                          navigate(`/cheque/${ch.id}`);
+                          navigate(`/cheques/${ch.id}`);
                         }}
                       >
                         View Details
+                      </Button>
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        color="primary"
+                        variant="text"
+                        onClick={() => alterChequeSubmit(ch.id)}
+                      >
+                        {ch.submitted ? "Undo Deposit" : "Deposit"}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -156,7 +166,7 @@ const Date = () => {
                   <TableCell/>
                   <TableCell/>
                   <TableCell sx={{ fontWeight: 'bold' }}>Total</TableCell>
-                  <TableCell sx={{ backgroundColor: '#e8e8e8' }}>{data.reduce((sum, ch) => sum + ch.amount, 0)}</TableCell>
+                  <TableCell sx={{ backgroundColor: '#e8e8e8' }}>{filteredCheques.reduce((sum, ch) => sum + ch.amount, 0)}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -177,4 +187,4 @@ const Date = () => {
   );
 };
 
-export default Date;
+export default ChequeList;

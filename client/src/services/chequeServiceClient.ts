@@ -41,8 +41,9 @@ const submit = async (id: string): Promise<ChequeType> => {
   const config = {
     headers: { Authorization: token }
   }
+  //console.log("token: ", token)
   
-  const newCheque = await axios.put(`${baseUrl}/${id}/submit`, config)
+  const newCheque = await axios.put(`${baseUrl}/${id}/submit`, {}, config)
   return newCheque.data
 }
 

@@ -2,11 +2,13 @@ import { CustomerModel, type MCustomerType } from '../models/customer.ts';
 import express, { type NextFunction, type Response, type Request } from 'express';
 import { CustomerSchema } from '../types.ts';
 import errorMiddleware from '../middleware/errorMiddleware.ts';
-import tokenExtractor from '../middleware/tokenExtractor.ts';
+import { createLog } from '../models/log.ts';
+//import tokenExtractor from '../middleware/tokenExtractor.ts';
 
 const customerParser = (req: Request, _res: Response, next: NextFunction) => {
   try {
     CustomerSchema.parse(req.body)
+    console.log(req.userId)
     next()
   } catch (err: unknown) {
     next(err)
@@ -15,7 +17,7 @@ const customerParser = (req: Request, _res: Response, next: NextFunction) => {
 
 const custRouter = express.Router()
 
-custRouter.use(tokenExtractor)
+//custRouter.use(tokenExtractor)
 
 custRouter.get('/', async (_req: Request, res: Response<MCustomerType[]>) => {
   const customers = await CustomerModel.find({})//.populate('user', { username: 1, name: 1 })
@@ -46,6 +48,9 @@ custRouter.post('/', customerParser, async (req, res) => {
   
   // chequeWithCustomerDetails = await newCheque.populate('customer')
   res.status(201).json(newCustomer)
+
+  createLog(req.username, `New customer created - ${reqbody.name}`)
+  
 })
 
 
@@ -56,17 +61,22 @@ custRouter.put('/:id', customerParser, async (req: Request, res: Response) => {
   let customerToUpdate = await CustomerModel.findById(req.params.id)
 
   if (!customerToUpdate) {
-    res.status(400).json({ error: 'Invalid blog ID' })
+    res.status(400).json({ error: 'Invalid customer ID' })
   } else {
     customerToUpdate.set(reqbody)
     const newCustomer = await customerToUpdate.save()
     res.status(200).json(newCustomer)
+    createLog(req.username, `Customer '${customerToUpdate.name}' edited`)
+
   }
 })
 
 custRouter.delete('/:id', async (req: Request, res: Response) => {
   const deletedCustomer = await CustomerModel.findByIdAndDelete(req.params.id)
-  if (deletedCustomer) res.status(204).send()
+  if (deletedCustomer) {
+    res.status(204).send()
+    createLog(req.username, `Customer '${deletedCustomer.name}' deleted`)
+  }
   else res.status(404).send("Could not find customer")
 })
 

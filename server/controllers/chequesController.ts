@@ -3,11 +3,13 @@ import { ChequeSchema } from '../types.ts'
 import express, { type Response, type Request, type NextFunction } from 'express';
 import { CustomerModel } from '../models/customer.ts';
 import errorMiddleware from '../middleware/errorMiddleware.ts';
-import tokenExtractor from '../middleware/tokenExtractor.ts';
+import { createLog } from '../models/log.ts';
+//import tokenExtractor from '../middleware/tokenExtractor.ts';
 
 const chequeParser = (req: Request, _res: Response, next: NextFunction) => {
   try {
     ChequeSchema.parse(req.body)
+    console.log(req.userId)
     next()
   } catch (err: unknown) {
     next(err)
@@ -16,7 +18,7 @@ const chequeParser = (req: Request, _res: Response, next: NextFunction) => {
 
 const chequeRouter = express.Router()
 
-chequeRouter.use(tokenExtractor)
+//chequeRouter.use(tokenExtractor)
 
 chequeRouter.get('/', async (_req: Request, res: Response<MChequeType[]>) => {
   // query params are date, company
@@ -24,6 +26,8 @@ chequeRouter.get('/', async (_req: Request, res: Response<MChequeType[]>) => {
   const cheques = await ChequeModel.find({}).populate('customer', { name: 1, id: 1})
   
   res.status(200).json(cheques)
+  //createLog(req.userId, "Cheque data retrieved from server")
+  
 })
 
 chequeRouter.get('/:id', async (req: Request, res: Response) => {
@@ -56,6 +60,9 @@ chequeRouter.post('/', chequeParser, async (req: Request, res: Response) => {
 
   const newCheque = await cheque.save()
   res.status(201).json(newCheque)
+
+  createLog(req.username, `Cheque #${reqbody.number} created`)
+  
 })
 
 chequeRouter.put('/:id/realdate', async (req: Request, res: Response) => {
@@ -70,6 +77,7 @@ chequeRouter.put('/:id/realdate', async (req: Request, res: Response) => {
     chequeToUpdate.realisation_date = newdate
     await chequeToUpdate.save()
     res.status(204).send("Successfully updated realisation date")
+    createLog(req.username, `Realisation date updated for cheque #${chequeToUpdate.number} updated to ${newdate}`)
   }
 })
 
@@ -80,12 +88,17 @@ chequeRouter.put('/:id/submit', async (req: Request, res: Response) => {
 
   if (!chequeToUpdate) {
     res.status(404).json({ error: 'Invalid cheque ID' })
-  } else if (chequeToUpdate.submitted) {
+  } /*else if (chequeToUpdate.submitted) {
     res.status(400).json({ error: 'Cheque already marked as submitted' })
-  } else {
-    chequeToUpdate.submitted = true
+  }*/ else {
+    chequeToUpdate.submitted = !chequeToUpdate.submitted
     await chequeToUpdate.save()
     res.status(204).send("Successfully updated cheque status")
+    if (chequeToUpdate.submitted) {
+      createLog(req.username, `Cheque #${chequeToUpdate.number} deposited`)
+    } else {
+      createLog(req.username, `Deposit undone for Cheque #${chequeToUpdate.number}`)
+    }
   }
 })
 
@@ -101,6 +114,9 @@ chequeRouter.delete('/:id', async (req: Request, res: Response) => {
   if (!remainingCheques.length) await CustomerModel.findByIdAndDelete(deletedCheque.customer)
   
   res.status(204).send("Successfully deleted")
+
+  createLog(req.username, `Cheque #${deletedCheque.number} deleted`)
+
   /*await ChequeModel.findByIdAndDelete(req.params.id)
   //if (deletedCustomer) res.status(404).send("Could not find customer")
   res.status(201).send()*/

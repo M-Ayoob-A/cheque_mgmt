@@ -1,12 +1,18 @@
-import express from 'express';
+import express/*, { type Response, type Request }*/ from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
-import data from './data.ts';
+//import morgan, { type FormatFn } from 'morgan'
+//import data from './data.ts';
 import chequesRouter from './controllers/chequesController.ts';
 import customerRouter from './controllers/customersController.ts';
 import userRouter from './controllers/usersController.ts';
 import loginRouter from './controllers/loginController.ts';
+import logRouter from './controllers/logsController.ts';
 import dotenv from 'dotenv'
+
+import tokenExtractor from './middleware/tokenExtractor.ts';
+//import { LogModel } from './models/log.ts';
+
 
 const app = express()
 app.use(express.json())
@@ -28,12 +34,13 @@ if (MONGODB_URI) {
   console.log("Error: Mongoose URI not found")
 }
 
-app.use('/api/cheques', chequesRouter)
-app.use('/api/customers', customerRouter)
-app.use('/api/users', userRouter)
+app.use('/api/cheques', tokenExtractor, chequesRouter)
+app.use('/api/customers', tokenExtractor, customerRouter)
+app.use('/api/users', tokenExtractor, userRouter)
 app.use('/api/login', loginRouter)
+app.use('/api/activity', tokenExtractor, logRouter)
 
-
+/*
 app.get('/customers', (_req, res) => {
   res.json(data.custData)
 })
@@ -41,6 +48,6 @@ app.get('/customers', (_req, res) => {
 app.get('/customer:id', (_req, res) => {
   res.json("Specific customer")
 })
-
+*/
 
 export default app

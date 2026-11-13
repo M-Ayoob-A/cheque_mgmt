@@ -34,8 +34,8 @@ const ChequeForm = () => {
 
   const navigate = useNavigate();
 
-  const { addCheque } = useCheques()
-  const { customers, addCustomer } = useCustomers()
+  const { addCheque } = useCheques();
+  const { customers, addCustomer } = useCustomers();
 
   const notify = (msg: string) => {
     setErrMsg(msg)
@@ -45,7 +45,7 @@ const ChequeForm = () => {
   }
 
   const addChequeForReturningCustomer = async () => {
-    const selectedCustomer = customers?.find(c => c.name)
+    const selectedCustomer = customers?.find(c => c.name === customerName)
     if (!selectedCustomer) throw new Error("Could not find the specified customer")
     await addCheque({
       customer: selectedCustomer.id,
@@ -90,11 +90,11 @@ const ChequeForm = () => {
       else addChequeForReturningCustomer()
     } catch (error) {
       if (error instanceof Error) {
-        console.log("cheqeue form: Customer creation error: ", error.message)
-        notify("cheqeue form: Customer creation error: " + error.message)
+        console.log("cheque form: Customer creation error: ", error.message)
+        notify("cheque form: Customer creation error: " + error.message)
       }
-      console.log("cheqeue form: UNKNOWN Customer creation error", error)
-      notify("cheqeue form: Customer creation error: " + error)
+      console.log("cheque form: UNKNOWN Customer creation error", error)
+      notify("cheque form: Customer creation error: " + error)
     }
 
     navigate("/");
@@ -125,21 +125,25 @@ const ChequeForm = () => {
                 <TextField
                   label="Name"
                   value={customerName}
+                  required={newCustomer}
                   onChange={({ target }) => setCustomerName(target.value)}
                 />
                 <TextField
                   label="Phone"
                   value={customerPhone}
+                  required={newCustomer}
                   onChange={({ target }) => setCustomerPhone(target.value)}
                 />
                 <TextField
                   label="Email"
                   value={customerEmail}
+                  required={newCustomer}
                   onChange={({ target }) => setCustomerEmail(target.value)}
                 />
                 <TextField
                   label="Address"
                   value={customerAddress}
+                  required={newCustomer}
                   onChange={({ target }) => setCustomerAddress(target.value)}
                 />
                 <TextField
@@ -154,6 +158,10 @@ const ChequeForm = () => {
                   autoHighlight
                   getOptionKey={(option) => option.id}
                   getOptionLabel={(option) => option.name}
+                  inputValue={customerName}
+                  onInputChange={(_event, newInputValue) => {
+                    setCustomerName(newInputValue);
+                  }}
                   renderOption={(props, option) => {
                     const { key, ...optionProps } = props;
                     return (
@@ -172,6 +180,7 @@ const ChequeForm = () => {
                     <TextField
                       {...params}
                       label="Choose a customer"
+                      required={!newCustomer}
                       slotProps={{
                         ...params.slotProps,
                         htmlInput: {
@@ -192,22 +201,26 @@ const ChequeForm = () => {
             value={number}
             type="number"
             onChange={({ target }) => setNumber(Number(target.value))}
+            required
           />
           <TextField
             label="Bank"
             value={bank}
             onChange={({ target }) => setBank(target.value)}
+            required
           />
           <TextField
             label="Bank Branch"
             value={branch}
             onChange={({ target }) => setBranch(target.value)}
+            required
           />
           <TextField
             label="Amount"
             value={amount}
             type="number"
             onChange={({ target }) => setAmount(Number(target.value))}
+            required
           />
           <TextField
             label="Issue Date"
@@ -215,6 +228,7 @@ const ChequeForm = () => {
             type="date"
             onChange={({ target }) => setIssueDate(target.value)}
             slotProps={{ inputLabel: { shrink: true } }}
+            required
           />
           <TextField
             label="Realisation Date"
@@ -222,11 +236,13 @@ const ChequeForm = () => {
             type="date"
             onChange={({ target }) => setRealDate(target.value)}
             slotProps={{ inputLabel: { shrink: true } }}
+            required
           />
           <TextField
             label="Agent"
             value={agent}
             onChange={({ target }) => setAgent(target.value)}
+            required
           />
           <TextField
             label="Notes"

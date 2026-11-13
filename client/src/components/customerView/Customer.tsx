@@ -77,7 +77,7 @@ const Customer = () => {
           onClick={() => {
             navigate(-1);
           }}
-          sx={{ marginTop: '50px' }}
+          //sx={{ marginTop: '50px' }}
         >
           Back
         </Button>

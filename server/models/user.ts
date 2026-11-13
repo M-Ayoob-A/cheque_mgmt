@@ -14,6 +14,15 @@ const userSchema = new Schema({
   passwordHash: {
     type: String,
     required: true
+  },
+  admin: {
+    type: Boolean,
+    required: true
+  },
+  active: {
+    type: Boolean,
+    required: true,
+    default: true
   }
 }, {
   toJSON: {

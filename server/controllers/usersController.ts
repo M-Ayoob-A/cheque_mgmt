@@ -1,47 +1,106 @@
 import { UserModel } from '../models/user.ts';
-import express, { /*type NextFunction,*/ type Response, type Request } from 'express';
+import express, { type NextFunction, type Response, type Request } from 'express';
 import bcrypt from 'bcrypt'
-//import jwt from 'jsonwebtoken'
-//import { CustomerSchema } from '../types.ts';
 import errorMiddleware from '../middleware/errorMiddleware.ts';
+import { createLog } from '../models/log.ts';
 
-/*const customerParser = (req: Request, _res: Response, next: NextFunction) => {
+const adminAuthCheck = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    CustomerSchema.parse(req.body)
-    next()
+    const user = await UserModel.findById(req.userId);
+    if (user?.admin) {
+      next()
+    } else {
+      console.log("usersController: ", user?.admin, user)
+      res.status(403).json({ error: 'Unauthorised' })
+      return
+    }
   } catch (err: unknown) {
     next(err)
   }
-}*/
+}
 
 const userRouter = express.Router()
 
-/*custRouter.get('/', async (_req: Request, res: Response<MCustomerType[]>) => {
-  const customers = await CustomerModel.find({})//.populate('user', { username: 1, name: 1 })
-  res.json(customers)
-})*/
+userRouter.use(adminAuthCheck)
 
-/*custRouter.get('/:id', async (req, res) => {
-  const cheque = await CustomerModel.find({ 'id' : req.params.id })//.populate('user', { username: 1, name: 1 })
-  res.json(cheque)
-})*/
+userRouter.get('/', async (_req: Request, res: Response) => {
+  const users = await UserModel.find({}).select(['username', 'admin', 'active'])
+  
+  res.status(200).json(users)
+})
 
 userRouter.post('/', async (req: Request, res: Response) => {
   //const user = request.user
   const reqbody = req.body
   console.log(reqbody)
 
-  const passwordHash = await bcrypt.hash(reqbody.password, 10)
+  const passwordHash = await bcrypt.hash(reqbody.pin, 10)
 
   const user = new UserModel({
     name: reqbody.name,
     username: reqbody.username,
-    passwordHash: passwordHash
+    passwordHash: passwordHash,
+    admin: reqbody.admin
   })
 
   const newUser = await user.save()
 
   res.status(201).json(newUser)
+
+  createLog(req.username, `User '${reqbody.username}' created`)
+})
+
+userRouter.patch('/setrole/:id', async (req: Request, res: Response) => {
+  
+  const modifiedUser = await UserModel.findById(req.params.id);
+
+  if (!modifiedUser) {
+    res.status(404).send("Could not find document")
+    return
+  };
+
+  modifiedUser.admin = !modifiedUser.admin
+  modifiedUser.save()
+
+  res.status(204).send("Successfully altered admin status")
+
+  const successMessage = modifiedUser.admin ? `Admin status given to '${modifiedUser.username}'`
+                                            : `Admin status removed from '${modifiedUser.username}'`
+
+  createLog(req.username, successMessage)
+})
+
+userRouter.patch('/setstatus/:id', async (req: Request, res: Response) => {
+  
+  const modifiedUser = await UserModel.findById(req.params.id);
+
+  if (!modifiedUser) {
+    res.status(404).send("Could not find document")
+    return
+  };
+
+  modifiedUser.active = !modifiedUser.active
+  modifiedUser.save()
+
+  res.status(204).send("Successfully altered activity status")
+
+  const successMessage = modifiedUser.active ? `${modifiedUser.username}'s account unlocked`
+                                            : `${modifiedUser.username}'s account locked`
+
+  createLog(req.username, successMessage)
+})
+
+userRouter.delete('/:id', async (req: Request, res: Response) => {
+  
+  const deletedUser = await UserModel.findByIdAndDelete(req.params.id);
+
+  if (!deletedUser) {
+    res.status(404).send("Could not find document")
+    return
+  };
+
+  res.status(204).send("Successfully deleted")
+  createLog(req.username, `User '${deletedUser.username}' deleted`)
 })
 
 /*

@@ -16,7 +16,6 @@ const tokenExtractor = (req: Request, res: Response, next: NextFunction) => {
     res.status(401).json({ error: 'invalid token' })
     return
   } else if (!process.env.SECRET) {
-    console.log("processENVSECRET: ", process.env.SECRET)
     res.status(500).json({ error: 'System issue' })
     return
   }
@@ -28,6 +27,7 @@ const tokenExtractor = (req: Request, res: Response, next: NextFunction) => {
       return
     }
     req.userId = decoded.id
+    req.username = decoded.username
     next()
   } catch (err) {
     next(err)

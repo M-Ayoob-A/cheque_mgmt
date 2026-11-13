@@ -12,7 +12,7 @@ import { useState } from 'react';
 import ChangeRealDateDialog from './ChangeRealDateDialog.tsx';
 import { useCheques } from '../../hooks/useCheques.ts';
 import { useParams } from 'react-router';
-import { Container } from '@mui/material';
+import { Box, Container } from '@mui/material';
 
 const Cheque = (/*{ ch }: { ch : ChequeType | undefined }*/) => {
   
@@ -22,7 +22,7 @@ const Cheque = (/*{ ch }: { ch : ChequeType | undefined }*/) => {
 
   const { chequeid } = useParams();
 
-  const { cheques, deleteCheque } = useCheques()
+  const { cheques, deleteCheque, alterChequeSubmit } = useCheques()
 
   const ch = chequeid && cheques
     ? cheques.find((c) => c.id === chequeid)
@@ -37,7 +37,7 @@ const Cheque = (/*{ ch }: { ch : ChequeType | undefined }*/) => {
   }
 
   if(!ch) {
-    return <></>
+    return <Box sx={{ fontFamily: 'roboto' }} >Cheque not found</Box>
   }
 
   const handleDelete = async () => {
@@ -74,7 +74,7 @@ const Cheque = (/*{ ch }: { ch : ChequeType | undefined }*/) => {
                 <TableCell sx={{ fontWeight: 'bold' }} >Customer</TableCell>
                 <TableCell>{ch.customer ? ch.customer.name : "Not Found"}</TableCell>
                 <TableCell>
-                  <Button disabled={!ch.customer} onClick={() => {navigate(`/customer/${ch.customer ? ch.customer.id : ""}`)}} >
+                  <Button disabled={!ch.customer} onClick={() => {navigate(`/customers/${ch.customer ? ch.customer.id : ""}`)}} >
                     View Customer Details
                   </Button>
                 </TableCell>
@@ -85,11 +85,11 @@ const Cheque = (/*{ ch }: { ch : ChequeType | undefined }*/) => {
               </TableRow>
               <TableRow>
                 <TableCell sx={{ fontWeight: 'bold' }} >Issue Date</TableCell>
-                <TableCell>{ch.issue_date}</TableCell>
+                <TableCell>{ch.issue_date.slice(0,10)}</TableCell>
               </TableRow>
               <TableRow>
                 <TableCell sx={{ fontWeight: 'bold' }} >Realisation Date</TableCell>
-                <TableCell>{ch.realisation_date}</TableCell>
+                <TableCell>{ch.realisation_date.slice(0,10)}</TableCell>
                 <TableCell>
                   <Button onClick={handleOpenDialog} >Change Realisation Date</Button>
                 </TableCell>
@@ -114,6 +114,13 @@ const Cheque = (/*{ ch }: { ch : ChequeType | undefined }*/) => {
             </TableBody>
           </Table>
         </TableContainer>
+        <Button
+          color="primary"
+          variant="text"
+          onClick={() => alterChequeSubmit(ch.id)}
+        >
+          {ch.submitted ? "Undo Deposit" : "Deposit"}
+        </Button>
         <Button onClick={handleDelete} color='error' >
           Delete Cheque Record
         </Button>

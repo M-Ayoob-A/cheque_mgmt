@@ -2,11 +2,14 @@ import { Box, Button, TextField, Typography } from "@mui/material"
 import { useState } from "react"
 import loginServiceClient from "../services/loginServiceClient"
 import useLoggedInUser from "../zustand/zustand"
+import { useNavigate } from "react-router"
 
 const Login = () => {
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+
+  const navigate = useNavigate()
 
   const setUser = useLoggedInUser((state) => state.setUser)
 
@@ -17,8 +20,8 @@ const Login = () => {
         username: username,
         password: password
       })
-
       setUser(loginResponse)
+      navigate("/")
     } catch (err) {
       if (err instanceof Error) {
         console.log("Login error: ", err.message)

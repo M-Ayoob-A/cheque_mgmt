@@ -35,8 +35,33 @@ export interface LoginFormType {
   password: string;
 }
 
-export interface UserDetailsType {
+// User details received from BE in this form upon login 
+export interface LoggedInUserDetailsType {
   token: string;
   username: string;
   name: string;
+  admin: boolean;
+}
+
+// User details received from BE in this form 
+export interface UserDetailsType {
+  id: string;
+  username: string;
+  admin: boolean;
+  active: boolean;
+}
+
+// New user details sent from FE in this form
+export interface NewUserDetailsType {
+  username: string;
+  name: string;
+  pin: string;
+  admin: boolean;
+}
+
+export interface ActivityLogType {
+  id: string;
+  timestamp: string;
+  action: string;
+  by: string;
 }

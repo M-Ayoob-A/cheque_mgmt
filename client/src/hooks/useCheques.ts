@@ -19,12 +19,12 @@ export const useCheques = () => {
     }
   })
 
-  const submitChequeMutation = useMutation({
+  const alterChequeSubmitMutation = useMutation({
     mutationFn: chequeServiceClient.submit,
     onSuccess: (_data, variables) => {
       //queryClient.invalidateQueries({ queryKey: ['cheques'] })
       const cheques: ChequeType[] | undefined = queryClient.getQueryData(['cheques'])
-      if (cheques) queryClient.setQueryData(['cheques'], cheques.map(c => c.id !== variables ? c : { ...c, submitted: true } ))
+      if (cheques) queryClient.setQueryData(['cheques'], cheques.map(c => c.id !== variables ? c : { ...c, submitted: !c.submitted } ))
     }
   })
 
@@ -51,7 +51,7 @@ export const useCheques = () => {
     cheques: result.data,
     isPending: result.isPending,
     addCheque: (chequeToAdd: ChequeFormType) => newChequeMutation.mutate(chequeToAdd),
-    submitCheque: (id: string) => submitChequeMutation.mutate(id),
+    alterChequeSubmit: (id: string) => alterChequeSubmitMutation.mutate(id),
     changeRealisationDate: (newdate: string, id: string) => changeRealisationDateMutation.mutate({ newdate, id }),
     deleteCheque: (id: string) => deleteChequeMutation.mutate(id) 
   }

@@ -6,13 +6,11 @@
       "version": "lts"
     }
   },
-  "forwardPorts": [11434],
-  "postCreateCommand": "bash .devcontainer/setup-agent.sh",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-vscode.azure-account"
-      ]
+  "secrets": {
+    "THAURA_API_KEY": {
+      "description": "Thaura AI API key (create one under API > API Keys on thaura.ai)",
+      "documentationUrl": "https://thaura.ai/api-platform"
     }
-  }
+  },
+  "postCreateCommand": "bash .devcontainer/setup-agent.sh"
 }
