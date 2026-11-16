@@ -1,9 +1,9 @@
-import app from './app.ts'
-import dotenv from 'dotenv'
+import app from './app.ts';
+import dotenv from 'dotenv';
 
-dotenv.config()
-const PORT = process.env.PORT
+dotenv.config();
+const PORT = process.env.PORT;
 
 app.listen(PORT, () => {
-  console.log(`Server running at port ${PORT}`)
-})
+  console.log(`Server running at port ${PORT}`);
+});

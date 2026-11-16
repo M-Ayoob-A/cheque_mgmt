@@ -1,58 +1,50 @@
-import { Container, CircularProgress, Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material"
-import { useEffect, useState } from "react";
-import { ActivityLogType } from "../../../types";
-import logService from "../../services/activityLogServiceClient"
+import {
+  Container,
+  CircularProgress,
+  Box,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material';
+import { useEffect, useState } from 'react';
+import { ActivityLogType } from '../../../types';
+import logService from '../../services/activityLogServiceClient';
 
-const ActivityLog  = () => {
-  
-  const [logs, setLogs] = useState<ActivityLogType[] | null>(null)
-  //const [startDate, setStartDate] = useState("")
-  //const [endDate, setEndDate] = useState("")
-  
+const ActivityLog = () => {
+  const [logs, setLogs] = useState<ActivityLogType[] | null>(null);
+
   useEffect(() => {
-    logService.getLogs().then(logsData => setLogs(logsData))
-                        .catch(() => setLogs([]))
-  }, [])
+    logService
+      .getLogs()
+      .then((logsData) => setLogs(logsData))
+      .catch(() => setLogs([]));
+  }, []);
 
   if (!logs) {
-    return <Box sx={{ width: '100vw', height: '100vh', display:'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <CircularProgress sx={{ minWidth: '200px', minHeight: '200px' }} />
-        </Box>
+    return (
+      <Box
+        sx={{
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <CircularProgress sx={{ minWidth: '200px', minHeight: '200px' }} />
+      </Box>
+    );
   }
 
-  return <>
-    <Container>
-      <Typography variant="h5">Activity Logs ({logs.length})</Typography>
+  return (
+    <>
+      <Container>
+        <Typography variant="h5">Activity Logs ({logs.length})</Typography>
         <br />
-        {/*<Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', fontFamily: 'roboto', width: '100%' }}>
-          <div>Show cheques realisable from{'\u00A0'}</div>
-          
-          <TextField
-            label="Start Date"
-            value={startDate}
-            type="date"
-            size="small"
-            onChange={({ target }) => { setStartDate(target.value); console.log(target.value) } }
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-          <div>{'\u00A0'}to{'\u00A0'}</div>
-          <TextField
-            label="End Date"
-            value={endDate}
-            type="date"
-            size="small"
-            onChange={({ target }) => { setEndDate(target.value); console.log(target.value) }}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-          <Box>
-            <Button
-              onClick={applyDateRange}
-            >
-              Apply date range
-            </Button>
-          </Box>
-        </Box>*/}
-        {/*dateRangeError && <Typography sx={{ fontSize: '0.8em', color: 'red' }} >Please enter a valid date range</Typography>*/}
         <br />
         {logs.length ? (
           <TableContainer>
@@ -80,8 +72,9 @@ const ActivityLog  = () => {
         ) : (
           <div>No activity to show</div>
         )}
-    </Container>
-  </>
-}
+      </Container>
+    </>
+  );
+};
 
-export default ActivityLog
+export default ActivityLog;

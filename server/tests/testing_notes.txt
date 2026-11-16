@@ -1,0 +1,4 @@
+Realisation date:
+- invalid cheque id
+- not a date
+- earlier than issue date

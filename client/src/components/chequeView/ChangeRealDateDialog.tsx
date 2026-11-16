@@ -8,18 +8,37 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 
 import { useCheques } from '../../hooks/useCheques.ts';
+import { isAxiosError } from 'axios';
 
-const ChangeRealDateDialog = ({ openDialog, handleClose, id } : { openDialog: boolean, handleClose: () => void, id: string }) => {
+const ChangeRealDateDialog = ({
+  openDialog,
+  handleClose,
+  id,
+}: {
+  openDialog: boolean;
+  handleClose: () => void;
+  id: string;
+}) => {
+  const [newDate, setNewDate] = React.useState('');
+  const [formError, setFormError] = React.useState('');
 
-  const [newDate, setNewDate] = React.useState('')
+  const { changeRealisationDate, isChangeRealDatePending } = useCheques();
 
-  const { changeRealisationDate } = useCheques()
-  
-  const handleSubmit = (event: React.SyntheticEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
-    changeRealisationDate(newDate, id)
-    console.log(newDate);
-    handleClose();
+
+    try {
+      setFormError('');
+      await changeRealisationDate(newDate, id);
+      handleClose();
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 400) {
+        setFormError(error.response.data.error);
+      } else {
+        setFormError('Something went wrong. Please try again.');
+      }
+      setTimeout(() => setFormError(''), 4000);
+    }
   };
 
   return (
@@ -30,13 +49,11 @@ const ChangeRealDateDialog = ({ openDialog, handleClose, id } : { openDialog: bo
           <DialogContentText>
             Please enter the new realisation date
           </DialogContentText>
-          <form onSubmit={handleSubmit} id="subscription-form">
+          <form onSubmit={handleSubmit} id="realDateChangeForm">
             <TextField
               autoFocus
               required
               margin="dense"
-              id="name"
-              name="email"
               label="New Realisation Date"
               type="date"
               fullWidth
@@ -44,20 +61,31 @@ const ChangeRealDateDialog = ({ openDialog, handleClose, id } : { openDialog: bo
               value={newDate}
               onChange={({ target }) => setNewDate(target.value)}
               slotProps={{
-                inputLabel: { shrink: true }
+                inputLabel: { shrink: true },
               }}
             />
           </form>
+          {formError && (
+            <div
+              style={{ fontFamily: 'roboto', color: 'red', fontSize: '0.8em' }}
+            >
+              {formError}
+            </div>
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
-          <Button type="submit" form="subscription-form">
+          <Button
+            disabled={isChangeRealDatePending}
+            type="submit"
+            form="realDateChangeForm"
+          >
             Confirm New Date
           </Button>
         </DialogActions>
       </Dialog>
     </React.Fragment>
   );
-}
+};
 
-export default ChangeRealDateDialog
+export default ChangeRealDateDialog;

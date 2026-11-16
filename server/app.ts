@@ -1,4 +1,4 @@
-import express/*, { type Response, type Request }*/ from 'express';
+import express /*, { type Response, type Request }*/ from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 //import morgan, { type FormatFn } from 'morgan'
@@ -8,37 +8,39 @@ import customerRouter from './controllers/customersController.ts';
 import userRouter from './controllers/usersController.ts';
 import loginRouter from './controllers/loginController.ts';
 import logRouter from './controllers/logsController.ts';
-import dotenv from 'dotenv'
+import dotenv from 'dotenv';
 
 import tokenExtractor from './middleware/tokenExtractor.ts';
 //import { LogModel } from './models/log.ts';
 
+const app = express();
+app.use(express.json());
+app.use(cors());
 
-const app = express()
-app.use(express.json())
-app.use(cors())
-
-dotenv.config()
-const MONGODB_URI = process.env.NODE_ENV === 'test'
-  ? process.env.TEST_MONGODB_URI
-  : process.env.MONGODB_URI
+dotenv.config();
+const MONGODB_URI =
+  process.env.NODE_ENV === 'test'
+    ? process.env.TEST_MONGODB_URI
+    : process.env.MONGODB_URI;
 
 if (MONGODB_URI) {
-  mongoose.connect(MONGODB_URI, { family: 4 })
-        .then(() => {
-          console.log("Connected to MongoDB")
-        }).catch(() => {
-          console.log("Error: Failed to connect to mongoose")
-        })
-} else { 
-  console.log("Error: Mongoose URI not found")
+  mongoose
+    .connect(MONGODB_URI, { family: 4 })
+    .then(() => {
+      console.log('Connected to MongoDB');
+    })
+    .catch(() => {
+      console.log('Error: Failed to connect to mongoose');
+    });
+} else {
+  console.log('Error: Mongoose URI not found');
 }
 
-app.use('/api/cheques', tokenExtractor, chequesRouter)
-app.use('/api/customers', tokenExtractor, customerRouter)
-app.use('/api/users', tokenExtractor, userRouter)
-app.use('/api/login', loginRouter)
-app.use('/api/activity', tokenExtractor, logRouter)
+app.use('/api/cheques', tokenExtractor, chequesRouter);
+app.use('/api/customers', tokenExtractor, customerRouter);
+app.use('/api/users', tokenExtractor, userRouter);
+app.use('/api/login', loginRouter);
+app.use('/api/activity', tokenExtractor, logRouter);
 
 /*
 app.get('/customers', (_req, res) => {
@@ -50,4 +52,4 @@ app.get('/customer:id', (_req, res) => {
 })
 */
 
-export default app
+export default app;

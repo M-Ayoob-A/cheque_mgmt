@@ -1,57 +1,69 @@
-import { Container, Box, Typography, TextField, Button, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, CircularProgress } from "@mui/material";
-import { useNavigate } from "react-router";
-import { useCustomers } from "../hooks/useCustomers";
-import { useState } from "react";
-//import { CustomerType } from "../../types";
+import {
+  Container,
+  Box,
+  Typography,
+  TextField,
+  Button,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  CircularProgress,
+} from '@mui/material';
+import { useNavigate } from 'react-router';
+import { useCustomers } from '../hooks/useCustomers';
+import { useState } from 'react';
 
 const CustomerList = () => {
-  
   const navigate = useNavigate();
 
-  const [custSearch, setCustSearch] = useState("");
-  //const [displayList, setDisplayList] = useState<CustomerType[]>([]);
+  const [custSearch, setCustSearch] = useState('');
 
   const { customers, isPending } = useCustomers();
 
   if (isPending) {
-    return <Box sx={{ width: '100vw', height: '100vh', display:'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <CircularProgress sx={{ minWidth: '200px', minHeight: '200px' }} />
-        </Box>
+    return (
+      <Box
+        sx={{
+          width: '100vw',
+          height: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <CircularProgress sx={{ minWidth: '200px', minHeight: '200px' }} />
+      </Box>
+    );
   }
 
   if (!customers) {
-    return <>no data</>
+    return <>no data</>;
   }
-
-  //setDisplayList(customers)
 
   const noSpaces = custSearch.replace(/\s+/g, '');
   const escaped = noSpaces.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const regex = new RegExp(escaped, 'i')
-  const displayList = customers.filter(c => regex.test(c.name.replace(/\s+/g, '')))
-
-  
-  /*const filterCustomers = () => {
-    const noSpaces = custSearch.replace(/\s+/g, '');
-    const escaped = noSpaces.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(escaped, 'i')
-    setDisplayList(customers.filter(c => regex.test(c.name.replace(/\s+/g, ''))))
-  }*/
+  const regex = new RegExp(escaped, 'i');
+  const displayList = customers.filter((c) =>
+    regex.test(c.name.replace(/\s+/g, ''))
+  );
 
   return (
     <>
       <Container>
-        <Box>
-          {
-            // Buttons for page selection - should be exclusive, i.e. when one is selected, others aren't
-          }
-        </Box>
-
-
         <Typography variant="h5">Customer List ({customers.length})</Typography>
         <br />
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', fontFamily: 'roboto', width: '100%' }}>
-          
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            fontFamily: 'roboto',
+            width: '100%',
+          }}
+        >
           <TextField
             label="Search for a customer"
             value={custSearch}
@@ -80,7 +92,6 @@ const CustomerList = () => {
                     <TableCell>
                       <Button
                         color="primary"
-                        //variant="contained"
                         onClick={() => {
                           navigate(`/customers/${c.id}`);
                         }}
@@ -99,6 +110,6 @@ const CustomerList = () => {
       </Container>
     </>
   );
-}
+};
 
 export default CustomerList;

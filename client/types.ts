@@ -1,10 +1,10 @@
 export interface ChequeType {
   id: string;
-  number: number;
+  number: string;
   amount: number;
   customer: {
-    name: string,
-    id: string
+    name: string;
+    id: string;
   } | null;
   submitted: boolean;
   agent: string;
@@ -15,8 +15,11 @@ export interface ChequeType {
   notes: string;
 }
 
-export interface ChequeFormType extends Omit<ChequeType, "id" | "submitted" | "customer"> {
-  customer: string
+export interface ChequeFormType extends Omit<
+  ChequeType,
+  'id' | 'submitted' | 'customer'
+> {
+  customer: string;
 }
 
 export interface CustomerType {
@@ -28,14 +31,14 @@ export interface CustomerType {
   notes: string;
 }
 
-export type CustomerFormType = Omit<CustomerType, "id">;
+export type CustomerFormType = Omit<CustomerType, 'id'>;
 
 export interface LoginFormType {
   username: string;
   password: string;
 }
 
-// User details received from BE in this form upon login 
+// User details received from BE in this form upon login
 export interface LoggedInUserDetailsType {
   token: string;
   username: string;
@@ -43,7 +46,7 @@ export interface LoggedInUserDetailsType {
   admin: boolean;
 }
 
-// User details received from BE in this form 
+// User details received from BE in this form
 export interface UserDetailsType {
   id: string;
   username: string;

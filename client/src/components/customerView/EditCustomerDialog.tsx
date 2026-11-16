@@ -11,26 +11,32 @@ import { CustomerType } from '../../../types.ts';
 
 import { useCustomers } from '../../hooks/useCustomers.ts';
 
-
-const EditCustomerDialog = ({ openDialog, handleClose, customer} : { openDialog: boolean, handleClose: () => void, customer: CustomerType }) => {
-
+const EditCustomerDialog = ({
+  openDialog,
+  handleClose,
+  customer,
+}: {
+  openDialog: boolean;
+  handleClose: () => void;
+  customer: CustomerType;
+}) => {
   const [customerName, setCustomerName] = useState(customer.name);
   const [customerPhone, setCustomerPhone] = useState(customer.phone);
   const [customerEmail, setCustomerEmail] = useState(customer.email);
   const [customerAddress, setCustomerAddress] = useState(customer.address);
   const [customerNotes, setCustomerNotes] = useState(customer.notes);
 
-  const [errMsg, setErrMsg] = useState("")
+  const [errMsg, setErrMsg] = useState('');
 
   const notify = (msg: string) => {
-    setErrMsg(msg)
+    setErrMsg(msg);
     setTimeout(() => {
-      setErrMsg('')
-    }, 4500)
-  }
+      setErrMsg('');
+    }, 4500);
+  };
 
-  const { updateCustomer } = useCustomers()
-  
+  const { updateCustomer } = useCustomers();
+
   const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
 
@@ -41,21 +47,21 @@ const EditCustomerDialog = ({ openDialog, handleClose, customer} : { openDialog:
         email: customerEmail,
         address: customerAddress,
         notes: customerNotes,
-        id: customer.id
-      })
+        id: customer.id,
+      });
     } catch (error) {
       if (error instanceof Error) {
-        console.log("cheqeue form: Customer creation error: ", error.message)
-        notify("cheqeue form: Customer creation error: " + error.message)
+        console.log('cheque form: Customer creation error: ', error.message);
+        notify('cheque form: Customer creation error: ' + error.message);
+      } else {
+        console.log('cheque form: UNKNOWN form submission error', error);
+        notify('cheque form: Form submission error. Please revise form input, or contact system administrator if issues persist');
       }
-      console.log("cheque form: UNKNOWN Customer creation error", error)
-      notify("cheqeue form: Customer creation error: " + error)
-
     }
     handleClose();
   };
 
-/***
+  /***
  * Light grey text for dialog
  * <DialogContentText>
             Please enter the new realisation date
@@ -63,14 +69,20 @@ const EditCustomerDialog = ({ openDialog, handleClose, customer} : { openDialog:
  */
   return (
     <React.Fragment>
-      <Dialog open={openDialog} onClose={handleClose} fullWidth maxWidth='md' >
-        <DialogTitle  >Edit Customer Details</DialogTitle>
+      <Dialog open={openDialog} onClose={handleClose} fullWidth maxWidth="md">
+        <DialogTitle>Edit Customer Details</DialogTitle>
         <DialogContent sx={{ paddingTop: '10px !important' }}>
-          {
-            errMsg && <Alert>{errMsg}</Alert>
-          }
-          <form onSubmit={handleSubmit} id="edit-customer-form" style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '60vw' }}>
-            
+          {errMsg && <Alert>{errMsg}</Alert>}
+          <form
+            onSubmit={handleSubmit}
+            id="edit-customer-form"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '20px',
+              maxWidth: '60vw',
+            }}
+          >
             <TextField
               label="Name"
               value={customerName}
@@ -108,6 +120,6 @@ const EditCustomerDialog = ({ openDialog, handleClose, customer} : { openDialog:
       </Dialog>
     </React.Fragment>
   );
-}
+};
 
-export default EditCustomerDialog
+export default EditCustomerDialog;
