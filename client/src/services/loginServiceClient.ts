@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { LoginFormType, LoggedInUserDetailsType } from '../../types';
-const baseUrl = 'http://localhost:3000/api/login';
+const baseUrl = '/api/login';
 
 const login = async (
   loginDetails: LoginFormType

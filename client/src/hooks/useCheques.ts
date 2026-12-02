@@ -14,19 +14,17 @@ export const useCheques = () => {
   const newChequeMutation = useMutation({
     mutationFn: chequeServiceClient.createNew,
     onSuccess: (newCheque: ChequeType) => {
-      const cheques: ChequeType[] | undefined = queryClient.getQueryData([
-        'cheques',
-      ]);
-      if (cheques)
-        queryClient.setQueryData(['cheques'], cheques.concat(newCheque));
+      queryClient.setQueryData(['cheques'], (old: ChequeType[] | undefined) => 
+        old ? [...old, newCheque] : [newCheque]
+      );
     },
   });
 
   const alterChequeSubmitMutation = useMutation({
     mutationFn: chequeServiceClient.submit,
-    onSuccess: (_data, variables) => {
+    onSuccess: (updatedCheque) => {
       //queryClient.invalidateQueries({ queryKey: ['cheques'] })
-      const cheques: ChequeType[] | undefined = queryClient.getQueryData([
+      /*const cheques: ChequeType[] | undefined = queryClient.getQueryData([
         'cheques',
       ]);
       if (cheques)
@@ -35,15 +33,19 @@ export const useCheques = () => {
           cheques.map((c) =>
             c.id !== variables ? c : { ...c, submitted: !c.submitted }
           )
-        );
+        );*/
+
+      queryClient.setQueryData(['cheques'], (old: ChequeType[] | undefined) =>
+        old ? old.map((c) => (c.id === updatedCheque.id ? updatedCheque : c)) : [updatedCheque]
+      );
     },
   });
 
   const changeRealisationDateMutation = useMutation({
     mutationFn: chequeServiceClient.changeRealDate,
-    onSuccess: (_data, { newdate, id }) => {
+    onSuccess: (updatedCheque/*, { newdate, id }*/) => {
       //queryClient.invalidateQueries({ queryKey: ['cheques'] })
-      const cheques: ChequeType[] | undefined = queryClient.getQueryData([
+      /*const cheques: ChequeType[] | undefined = queryClient.getQueryData([
         'cheques',
       ]);
       if (cheques)
@@ -52,22 +54,19 @@ export const useCheques = () => {
           cheques.map((c) =>
             c.id !== id ? c : { ...c, realisation_date: newdate }
           )
-        );
+        );*/
+      queryClient.setQueryData(['cheques'], (old: ChequeType[] | undefined) =>
+        old ? old.map((c) => (c.id === updatedCheque.id ? updatedCheque : c)) : [updatedCheque]
+      );
     },
   });
 
   const deleteChequeMutation = useMutation({
     mutationFn: chequeServiceClient.deleteCheque,
-    onSuccess: (_data, variables) => {
-      //console.log("RQ: Deletion successful")
-      //queryClient.invalidateQueries({ queryKey: ['cheques'] })
-      const cheques: ChequeType[] | undefined = queryClient.getQueryData([
-        'cheques',
-      ]);
-      if (cheques)
-        queryClient.setQueryData(
+    onSuccess: (_data, id: string) => {
+      queryClient.setQueryData<ChequeType[]>(
           ['cheques'],
-          cheques.filter((c) => c.id !== variables)
+          (cheques) => cheques?.filter((c) => c.id !== id)
         );
     },
   });
@@ -76,11 +75,10 @@ export const useCheques = () => {
     cheques: result.data,
     isPending: result.isPending,
     addCheque: (chequeToAdd: ChequeFormType) =>
-      newChequeMutation.mutate(chequeToAdd),
-    alterChequeSubmit: (id: string) => alterChequeSubmitMutation.mutate(id),
-    changeRealisationDate: (newdate: string, id: string) =>
-      changeRealisationDateMutation.mutateAsync({ newdate, id }),
+      newChequeMutation.mutateAsync(chequeToAdd),
+    alterChequeSubmit: (id: string) => alterChequeSubmitMutation.mutateAsync(id),
+    changeRealisationDate: (newdate: string, id: string) => changeRealisationDateMutation.mutateAsync({ newdate, id }),
     isChangeRealDatePending: changeRealisationDateMutation.isPending,
-    deleteCheque: (id: string) => deleteChequeMutation.mutate(id),
+    deleteCheque: (id: string) => deleteChequeMutation.mutateAsync(id),
   };
 };

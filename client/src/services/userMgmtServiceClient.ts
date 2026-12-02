@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { NewUserDetailsType, UserDetailsType } from '../../types';
-const baseUrl = 'http://localhost:3000/api/users';
+const baseUrl = '/api/users';
 
 let token = '';
 

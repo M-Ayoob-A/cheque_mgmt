@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { ActivityLogType } from '../../types';
-const baseUrl = 'http://localhost:3000/api/activity';
+const baseUrl = '/api/activity';
 
 let token = '';
 

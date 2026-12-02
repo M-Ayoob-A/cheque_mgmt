@@ -11,12 +11,13 @@ import { useState } from 'react';
 import ChangeRealDateDialog from './ChangeRealDateDialog.tsx';
 import { useCheques } from '../../hooks/useCheques.ts';
 import { useParams } from 'react-router';
-import { Box, Container } from '@mui/material';
+import { Alert, Box, Container } from '@mui/material';
 
 const Cheque = () => {
   const navigate = useNavigate();
 
   const [openDialog, setOpenDialog] = useState(false);
+  const [err, setErr] = useState('')
 
   const { chequeid } = useParams();
 
@@ -41,14 +42,25 @@ const Cheque = () => {
     try {
       await deleteCheque(ch.id);
       navigate('/');
-    } catch (err) {
-      if (err instanceof Error) {
-        console.log('cheque form: Customer creation error: ', err.message);
-      } else {
-        console.log('cheque form: UNKNOWN Customer creation error: ', err);
-      }
+    } catch {
+      notify("Encountered an error when attempting to delete the cheque")
     }
   };
+
+  const handleSubmit = async () => {
+    try {
+      await alterChequeSubmit(ch.id);
+    } catch {
+      notify(`Encountered an error when attempting to ${ch.submitted ? 'undo the deposit' : 'deposit the cheque'}`)
+    }
+  };
+
+  const notify = (message: string) => {
+    setErr(message)
+    setTimeout(() => {
+      setErr('')
+    }, 4000)
+  }
 
   return (
     <>
@@ -56,6 +68,7 @@ const Cheque = () => {
         <Typography variant="h5">
           Cheque from {ch.customer ? ch.customer.name : 'Unknown Customer'}
         </Typography>
+        {err && <Alert>{err}</Alert>}
         <TableContainer>
           <Table>
             <TableBody>
@@ -128,7 +141,7 @@ const Cheque = () => {
         <Button
           color="primary"
           variant="text"
-          onClick={() => alterChequeSubmit(ch.id)}
+          onClick={handleSubmit}
         >
           {ch.submitted ? 'Undo Deposit' : 'Deposit'}
         </Button>

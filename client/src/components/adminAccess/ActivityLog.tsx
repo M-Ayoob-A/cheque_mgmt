@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from 'react';
 import { ActivityLogType } from '../../../types';
 import logService from '../../services/activityLogServiceClient';
+import dayjs from 'dayjs';
 
 const ActivityLog = () => {
   const [logs, setLogs] = useState<ActivityLogType[] | null>(null);
@@ -60,8 +61,8 @@ const ActivityLog = () => {
               <TableBody>
                 {logs.map((log) => (
                   <TableRow key={log.id}>
-                    <TableCell>{log.timestamp.slice(0, 10)}</TableCell>
-                    <TableCell>{log.timestamp.slice(11, 19)}</TableCell>
+                    <TableCell>{dayjs(log.timestamp).format('DD/MM/YYYY')}</TableCell>
+                    <TableCell>{dayjs(log.timestamp).format('HH:mm:ss')}</TableCell>
                     <TableCell>{log.by}</TableCell>
                     <TableCell>{log.action}</TableCell>
                   </TableRow>

@@ -35,7 +35,7 @@ const Customer = () => {
   if (!cust) {
     return (
       <>
-        <div>nothing found</div>
+        <div>customer not found</div>
       </>
     );
   }

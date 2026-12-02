@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { ChequeFormType, ChequeType } from '../../types';
 //import useLoggedInUser from "../zustand/zustand.ts"
-const baseUrl = 'http://localhost:3000/api/cheques';
+const baseUrl = '/api/cheques';
 //const baseUrl = 'https://jubilant-acorn-x5wpjr4qpq452vppw-3000.app.github.dev/api/cheques'
 
 let token = '';
@@ -53,7 +53,6 @@ const submit = async (id: string): Promise<ChequeType> => {
   const config = {
     headers: { Authorization: token },
   };
-  //console.log("token: ", token)
 
   const newCheque = await axios.put(`${baseUrl}/${id}/submit`, {}, config);
   return newCheque.data;

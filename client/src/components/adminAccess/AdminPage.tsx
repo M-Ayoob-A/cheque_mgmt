@@ -57,7 +57,6 @@ const AdminPage = () => {
     } catch (error) {
       setFormError('Form submission error: Please revise input, or contact IT Admin if issues persist');
       setTimeout(() => setFormError(''), 4000);
-      console.log(error);
     }
   };
 

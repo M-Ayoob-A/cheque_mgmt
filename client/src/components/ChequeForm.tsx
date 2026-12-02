@@ -50,14 +50,27 @@ const ChequeForm = () => {
     }, 4500);
   };
 
+  /*
+  const handleMissingFields = (els: HTMLFormControlsCollection) => {
+    let missingFields = []
+    Array.from(els).forEach((el) => {
+      if (el instanceof HTMLInputElement && !el.validity.valid) {
+        // set custom error state from el.validationMessage / el.validity
+        el.
+      }
+    })
+  }*/
+
   const numberRegex = /^\d{6}$/;
 
   const checkChequeDetails = () => {
     if (amount <= 0) {
       notify('Please enter a valid due amount');
+      throw new Error('Please enter a valid due amount');
       return false;
     } else if (!numberRegex.test(number)) {
       notify('Please enter a valid 6-digit cheque number');
+      throw new Error('Please enter a valid 6-digit cheque number');
       return false;
     }
     
@@ -65,7 +78,8 @@ const ChequeForm = () => {
     const real = new Date(realDate)
     
     if (isNaN(issue.getTime()) || isNaN(real.getTime()) || real.getTime() < issue.getTime()) {
-      notify('Issue date must precede Realisation Date');
+      notify('Issue date must precede Realisation Date, and both must be defined');
+      throw new Error('Issue date must precede Realisation Date, and both must be defined');
       return false;
     }
 
@@ -116,20 +130,20 @@ const ChequeForm = () => {
     });
   };
 
-  const handleSubmit = async (event: React.SyntheticEvent) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    //event.currentTarget.elements
     try {
       if (newCustomer) await addChequeForNewCustomer();
       else await addChequeForReturningCustomer();
       navigate('/');
     } catch (error) {
       if (error instanceof Error) {
-        console.log('cheque form: Customer creation error: ', error.message);
-        notify('cheque form: Customer creation error: ' + error.message);
+        notify('Cheque form submission error: ' + error.message);
+      } else {
+        notify('Cheque form submission error: ' + error);
       }
-      console.log('cheque form: UNKNOWN Customer creation error', error);
-      notify('cheque form: Customer creation error: ' + error);
     }
   };
 
@@ -189,7 +203,7 @@ const ChequeForm = () => {
                 onChange={({ target }) => setCustomerAddress(target.value)}
               />
               <TextField
-                label="Notes"
+                label="Customer Notes"
                 value={customerNotes}
                 onChange={({ target }) => setCustomerNotes(target.value)}
               />
@@ -290,7 +304,7 @@ const ChequeForm = () => {
             required
           />
           <TextField
-            label="Notes"
+            label="Cheque Notes"
             value={notes}
             onChange={({ target }) => setNotes(target.value)}
           />

@@ -49,14 +49,9 @@ const EditCustomerDialog = ({
         notes: customerNotes,
         id: customer.id,
       });
-    } catch (error) {
-      if (error instanceof Error) {
-        console.log('cheque form: Customer creation error: ', error.message);
-        notify('cheque form: Customer creation error: ' + error.message);
-      } else {
-        console.log('cheque form: UNKNOWN form submission error', error);
-        notify('cheque form: Form submission error. Please revise form input, or contact system administrator if issues persist');
-      }
+    } catch {
+      notify('Form submission error. Please revise form input, or contact system administrator if issues persist');
+
     }
     handleClose();
   };

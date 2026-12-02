@@ -14,19 +14,22 @@ export const useCustomers = () => {
   const newCustomerMutation = useMutation({
     mutationFn: customerServiceClient.createNew,
     onSuccess: (newCustomer: CustomerType) => {
-      const customers: CustomerType[] | undefined = queryClient.getQueryData([
-        'customers',
-      ]);
-      if (customers)
-        queryClient.setQueryData(['customers'], customers.concat(newCustomer));
+      queryClient.setQueryData(['customers'], (old: CustomerType[] | undefined) => 
+              old ? [...old, newCustomer] : [newCustomer]
+            );
     },
   });
 
   const updateCustomerMutation = useMutation({
     mutationFn: customerServiceClient.updateCustomer,
-    onSuccess: () => {
+    /*onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['customers'] });
-    },
+    },*/
+    onSuccess: (updatedCustomer) => {
+        queryClient.setQueryData(['customers'], (old: CustomerType[] | undefined) =>
+          old ? old.map((c) => (c.id === updatedCustomer.id ? updatedCustomer : c)) : [updatedCustomer]
+        );
+      },
   });
 
   return {
@@ -35,6 +38,6 @@ export const useCustomers = () => {
     addCustomer: (customerToAdd: CustomerFormType) =>
       newCustomerMutation.mutateAsync(customerToAdd),
     updateCustomer: (newDetails: CustomerType) =>
-      updateCustomerMutation.mutate(newDetails),
+      updateCustomerMutation.mutateAsync(newDetails),
   };
 };

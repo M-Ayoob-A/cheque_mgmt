@@ -88,7 +88,7 @@ chequeRouter.put('/:id/realdate', async (req: Request, res: Response) => {
   } else {
     chequeToUpdate.realisation_date = newdate;
     await chequeToUpdate.save();
-    res.status(204).send('Successfully updated realisation date');
+    res.status(204).json(chequeToUpdate);
     createLog(
       req.username,
       `Realisation date updated for cheque #${chequeToUpdate.number} updated to ${newdate}`
@@ -108,7 +108,7 @@ chequeRouter.put('/:id/submit', async (req: Request, res: Response) => {
   }*/ else {
     chequeToUpdate.submitted = !chequeToUpdate.submitted;
     await chequeToUpdate.save();
-    res.status(204).send('Successfully updated cheque status');
+    res.status(204).json(chequeToUpdate);
     if (chequeToUpdate.submitted) {
       createLog(req.username, `Cheque #${chequeToUpdate.number} deposited`);
     } else {

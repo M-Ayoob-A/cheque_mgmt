@@ -5,29 +5,35 @@ import Cheque from './components/chequeView/Cheque.tsx';
 import Customer from './components/customerView/Customer.tsx';
 import ChequeForm from './components/ChequeForm';
 import HeaderBar from './components/HeaderBar.tsx';
-import { useEffect, useState } from 'react';
+//import { useEffect, useState } from 'react';
 import useLoggedInUser from './zustand/zustand.ts';
-import { LoggedInUserDetailsType } from '../types.ts';
+//import { LoggedInUserDetailsType } from '../types.ts';
 import Login from './components/Login.tsx';
-import { Box, CircularProgress } from '@mui/material';
+//import { Box, CircularProgress } from '@mui/material';
 import CustomerList from './components/CustomerList.tsx';
 import ActivityLog from './components/adminAccess/ActivityLog.tsx';
 import AdminPage from './components/adminAccess/AdminPage.tsx';
 import Unauthorised from './components/adminAccess/Unauthorised.tsx';
+import NotFound from './components/NotFound.tsx';
 
 function App() {
-  const [loading, setLoading] = useState(true);
+  //const [loading, setLoading] = useState(true);
 
   const user = useLoggedInUser((state) => state.user);
-  const setUser = useLoggedInUser((state) => state.setUser);
+  //const setUser = useLoggedInUser((state) => state.setUser);
 
-  useEffect(() => {
+  /*useEffect(() => {
     const prevUserString = localStorage.getItem('chequesAppUser');
-    const prevUser: LoggedInUserDetailsType | null = prevUserString
-      ? JSON.parse(prevUserString)
-      : null;
-    if (prevUser) setUser(prevUser);
-    setLoading(false);
+    try {
+      const prevUser: LoggedInUserDetailsType | null = prevUserString
+        ? JSON.parse(prevUserString)
+        : null;
+      if (prevUser) setUser(prevUser);
+    } catch {
+      // Ignore malformatted JSON - the loading spinner is removed to reveal the login page 
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
 
@@ -45,7 +51,7 @@ function App() {
         <CircularProgress sx={{ minWidth: '200px', minHeight: '200px' }} />
       </Box>
     );
-  }
+  }*/
 
   return (
     <>
@@ -81,6 +87,7 @@ function App() {
                 }
               />
               <Route path="/unauthorised" element={<Unauthorised />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </>
         ) : (

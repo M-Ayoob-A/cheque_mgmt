@@ -26,7 +26,6 @@ const ChangeRealDateDialog = ({
 
   const handleSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
-
     try {
       setFormError('');
       await changeRealisationDate(newDate, id);
@@ -35,7 +34,7 @@ const ChangeRealDateDialog = ({
       if (isAxiosError(error) && error.response?.status === 400) {
         setFormError(error.response.data.error);
       } else {
-        setFormError('Something went wrong. Please try again.');
+        setFormError('Form submission error. Please revise input and try again, or contact IT.');
       }
       setTimeout(() => setFormError(''), 4000);
     }
@@ -79,6 +78,7 @@ const ChangeRealDateDialog = ({
             disabled={isChangeRealDatePending}
             type="submit"
             form="realDateChangeForm"
+            onClick={handleSubmit}
           >
             Confirm New Date
           </Button>

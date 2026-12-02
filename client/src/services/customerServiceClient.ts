@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { CustomerFormType, CustomerType } from '../../types';
-const baseUrl = 'http://localhost:3000/api/customers';
+const baseUrl = '/api/customers';
 //const baseUrl = 'https://jubilant-acorn-x5wpjr4qpq452vppw-3000.app.github.dev/api/customers'
 
 let token = '';

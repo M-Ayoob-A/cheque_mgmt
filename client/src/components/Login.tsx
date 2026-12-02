@@ -28,10 +28,8 @@ const Login = () => {
       if (isAxiosError(err) && err.response?.status === 403) {
         setErrMsg(err.response.data.error);
       } else if (err instanceof Error) {
-        console.log('Login error: ', err.message);
         setErrMsg(err.message);
       } else {
-        console.log('Unknown Login error: ', err);
         setErrMsg('Form submission error. Please try again')
       }
       setTimeout(() => setErrMsg(''), 4000);

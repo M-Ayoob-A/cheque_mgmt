@@ -14,59 +14,38 @@ export const useUsers = () => {
   const newUserMutation = useMutation({
     mutationFn: userMgmtServiceClient.createNew,
     onSuccess: (newUser: UserDetailsType) => {
-      const users: UserDetailsType[] | undefined = queryClient.getQueryData([
-        'users',
-      ]);
-      if (users) queryClient.setQueryData(['users'], users.concat(newUser));
+      queryClient.setQueryData(['users'], (old: UserDetailsType[] | undefined) => 
+        old ? [...old, newUser] : [newUser]
+      );
     },
   });
 
   const alterUserRoleMutation = useMutation({
     mutationFn: userMgmtServiceClient.changeRole,
-    onSuccess: (_data, variables) => {
-      //queryClient.invalidateQueries({ queryKey: ['cheques'] })
-      const users: UserDetailsType[] | undefined = queryClient.getQueryData([
-        'users',
-      ]);
-      if (users)
-        queryClient.setQueryData(
-          ['users'],
-          users.map((u) => (u.id !== variables ? u : { ...u, admin: !u.admin }))
-        );
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(['users'], (old: UserDetailsType[] | undefined) =>
+        old ? old.map((u) => (u.id === updatedUser.id ? updatedUser : u)) : [updatedUser]
+      );
     },
   });
 
   const alterUserStatusMutation = useMutation({
     mutationFn: userMgmtServiceClient.changeStatus,
-    onSuccess: (_data, variables) => {
-      //queryClient.invalidateQueries({ queryKey: ['cheques'] })
-      const users: UserDetailsType[] | undefined = queryClient.getQueryData([
-        'users',
-      ]);
-      if (users)
-        queryClient.setQueryData(
-          ['users'],
-          users.map((u) =>
-            u.id !== variables ? u : { ...u, active: !u.active }
-          )
-        );
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(['users'], (old: UserDetailsType[] | undefined) =>
+        old ? old.map((u) => (u.id === updatedUser.id ? updatedUser : u)) : [updatedUser]
+      );
     },
   });
 
   const deleteUserMutation = useMutation({
     mutationFn: userMgmtServiceClient.deleteUser,
-    onSuccess: (_data, variables) => {
-      //console.log("RQ: Deletion successful")
-      //queryClient.invalidateQueries({ queryKey: ['cheques'] })
-      const users: UserDetailsType[] | undefined = queryClient.getQueryData([
-        'users',
-      ]);
-      if (users)
-        queryClient.setQueryData(
-          ['users'],
-          users.filter((u) => u.id !== variables)
-        );
-    },
+    onSuccess: (_data, id: string) => {
+          queryClient.setQueryData<UserDetailsType[]>(
+              ['users'],
+              (users) => users?.filter((u) => u.id !== id)
+            );
+        },
   });
 
   return {
@@ -74,8 +53,8 @@ export const useUsers = () => {
     isPending: result.isPending,
     addUser: (userToAdd: NewUserDetailsType) =>
       newUserMutation.mutateAsync(userToAdd),
-    alterUserRole: (id: string) => alterUserRoleMutation.mutate(id),
-    alterUserStatus: (id: string) => alterUserStatusMutation.mutate(id),
-    deleteUser: (id: string) => deleteUserMutation.mutate(id),
+    alterUserRole: (id: string) => alterUserRoleMutation.mutateAsync(id),
+    alterUserStatus: (id: string) => alterUserStatusMutation.mutateAsync(id),
+    deleteUser: (id: string) => deleteUserMutation.mutateAsync(id),
   };
 };

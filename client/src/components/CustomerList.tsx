@@ -53,7 +53,7 @@ const CustomerList = () => {
   return (
     <>
       <Container>
-        <Typography variant="h5">Customer List ({customers.length})</Typography>
+        <Typography variant="h5">Customer List ({displayList.length})</Typography>
         <br />
         <Box
           sx={{
