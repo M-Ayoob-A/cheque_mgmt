@@ -11,7 +11,10 @@ import logRouter from './controllers/logsController.ts';
 import dotenv from 'dotenv';
 
 import tokenExtractor from './middleware/tokenExtractor.ts';
-//import { LogModel } from './models/log.ts';
+
+import path from 'path';
+import { fileURLToPath } from 'url';
+
 
 const app = express();
 app.use(express.json());
@@ -42,6 +45,15 @@ app.use('/api/users', tokenExtractor, userRouter);
 app.use('/api/login', loginRouter);
 app.use('/api/activity', tokenExtractor, logRouter);
 
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.join(__dirname, '..', 'client', 'dist');
+
+app.use(express.static(clientDist));
+app.get('/api/{*splat}', (_req, res) => res.status(404).json({ error: 'Unknown API call' }));
+app.get('/{*splat}', (_req, res) => {
+  res.sendFile(path.join(clientDist, 'index.html'));
+});
 /*
 app.get('/customers', (_req, res) => {
   res.json(data.custData)
